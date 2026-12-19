@@ -1,3 +1,4 @@
+import { Button } from "./Button";
 import { ArrowUpRight, Navigation } from "lucide-react";
 import { contacts, phoneLink, mapLink, routeLink } from "./contacts";
 import { siteConfig } from "./siteConfig";
@@ -27,17 +28,15 @@ export function ContactsSection({ onBook }: { onBook: () => void }) {
             </a>
           </address>
           <div className="contact-actions">
-            <button className="btn primary" onClick={onBook}>
-              Записаться онлайн <ArrowUpRight />
-            </button>
-            <a
-              className="btn secondary"
+            <Button onClick={onBook}>Записаться онлайн</Button>
+            <Button
               href={routeLink}
-              target="_blank"
-              rel="noreferrer"
+              external
+              variant="secondary"
+              icon={<Navigation />}
             >
-              Построить маршрут <Navigation />
-            </a>
+              Построить маршрут
+            </Button>
           </div>
         </div>
         <iframe

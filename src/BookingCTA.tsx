@@ -1,4 +1,5 @@
-import { ArrowUpRight } from "lucide-react";
+import { Button } from "./Button";
+import { Reveal } from "./Reveal";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { useReducedMotion } from "./motionPreference";
@@ -61,15 +62,13 @@ export function BookingCTA({ onBook }: { onBook: () => void }) {
           />
         ))}
       </motion.svg>
-      <div className="wrap">
+      <Reveal className="wrap">
         <h2 id="cta-title">
           Время <em>для себя</em>
         </h2>
         <p>Выберите подходящую услугу и познакомьтесь с нашими мастерами</p>
-        <button className="btn primary" onClick={onBook}>
-          Записаться онлайн <ArrowUpRight />
-        </button>
-      </div>
+        <Button onClick={onBook}>Записаться онлайн</Button>
+      </Reveal>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { phoneLink } from "./contacts";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
@@ -13,6 +14,7 @@ type Props = {
 
 export function TeamCarousel({ items, category, open }: Props) {
   const track = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLDivElement>(null);
   const drag = useRef<{ start: number; scroll: number; moved: boolean } | null>(
     null,
   );
@@ -25,6 +27,7 @@ export function TeamCarousel({ items, category, open }: Props) {
       if (!el) return;
       const first = el.scrollLeft < 2;
       const last = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+      results.current?.style.setProperty("--track-height", el.offsetHeight + "px");
       setEdges((prev) =>
         prev.first === first && prev.last === last ? prev : { first, last },
       );
@@ -42,7 +45,7 @@ export function TeamCarousel({ items, category, open }: Props) {
   function step() {
     const el = track.current!;
     return el.children[1] instanceof HTMLElement
-      ? el.children[1].offsetLeft
+      ? el.children[1].offsetLeft - (el.children[0] as HTMLElement).offsetLeft
       : el.clientWidth;
   }
   function move(direction: number) {
@@ -58,14 +61,14 @@ export function TeamCarousel({ items, category, open }: Props) {
   }
 
   return (
-    <div id="team-results">
+    <div id="team-results" ref={results}>
       <span className="sr-only" role="status">
         Найдено специалистов — {items.length}
       </span>
       {items.length === 0 ? (
         <div className="empty-team">
           <p>Профили мастеров этого направления пока не опубликованы.</p>
-          <a href="tel:+79110400056">Уточнить у администратора</a>
+          <a href={phoneLink}>Уточнить у администратора</a>
         </div>
       ) : (
         <>
@@ -96,7 +99,10 @@ export function TeamCarousel({ items, category, open }: Props) {
             aria-roledescription="Карусель"
             initial={reduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: reduced ? 0 : 0.32 }}
+            transition={{
+              duration: reduced ? 0 : 0.45,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             onKeyDown={(e) => {
               if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
                 return;

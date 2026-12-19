@@ -3,12 +3,12 @@ import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { gallery } from "./gallery";
 import { siteConfig } from "./siteConfig";
-import { useReducedMotion } from "./motionPreference";
+import { appear, StaggerContainer } from "./StaggerContainer";
 import { GalleryLightbox } from "./GalleryLightbox";
 
 export function GallerySection() {
   const [active, open] = useState<number | null>(null);
-  const reduced = useReducedMotion();
+
   return (
     <section
       id="gallery"
@@ -20,7 +20,7 @@ export function GallerySection() {
         <h2 id="gallery-title">
           Красота <em>в деталях</em>
         </h2>
-        <div className="photo-grid">
+        <StaggerContainer className="photo-grid">
           {gallery.map((item, i) => (
             <motion.button
               key={item.src}
@@ -28,14 +28,7 @@ export function GallerySection() {
               aria-haspopup="dialog"
               aria-label={"Открыть фото — " + item.alt}
               onClick={() => open(i)}
-              initial={reduced ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08, margin: "0px 0px 160px 0px" }}
-              transition={{
-                duration: 0.58,
-                delay: i * 0.035,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              variants={appear}
             >
               <img
                 src={item.src}
@@ -47,7 +40,7 @@ export function GallerySection() {
               {item.demo && <small>Демонстрационное фото</small>}
             </motion.button>
           ))}
-        </div>
+        </StaggerContainer>
         <a
           className="more-work"
           href={siteConfig.vk}

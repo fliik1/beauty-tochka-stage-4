@@ -1,16 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowUpRight, ArrowRight, ChevronRight, Menu, X } from "lucide-react";
-import { motion, useScroll, useMotionValueEvent } from "motion/react";
+import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
+import { motion } from "motion/react";
 import { useReducedMotion } from "./motionPreference";
 import "@fontsource-variable/manrope";
 import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/500-italic.css";
-import "@fontsource/lora/cyrillic-400.css";
-import "@fontsource/lora/cyrillic-400-italic.css";
 import "./style.css";
 import { ServicesSection } from "./ServicesSection";
-import { Bloom } from "./Bloom";
 
 import { AboutSection } from "./AboutSection";
 import { TeamSection } from "./TeamSection";
@@ -22,68 +19,151 @@ import { BookingCTA } from "./BookingCTA";
 import { Footer } from "./Footer";
 import { siteConfig, anchors, links } from "./siteConfig";
 import "./closing.css";
-const booking = "Записаться онлайн";
-const intro =
-  "От маникюра до косметологии — 11 направлений и более 25 специалистов в одном пространстве.";
-type Props = { open: (title: string) => void };
-function Header({ open }: Props) {
+import { Button } from "./Button";
+import { ease } from "./Reveal";
+import { Bloom } from "./Bloom";
+import "@fontsource/lora/cyrillic-400.css";
+import "@fontsource/lora/cyrillic-400-italic.css";
+import { contacts } from "./contacts";
+function book() {
+  window.open(siteConfig.bookingUrl, "_blank", "noopener,noreferrer");
+}
+function Header() {
+  const [active, setActive] = useState("");
   const [hover, setHover] = useState("");
-  const [small, setSmall] = useState(false);
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (v) => setSmall(v > 24));
+  const [small, compact] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
+  useEffect(() => {
+    const sections = links.map((label) => ({
+      label,
+      node: document.querySelector(anchors[label])!,
+    }));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      compact(window.scrollY > 24);
+      let current = "";
+      for (const { label, node } of sections) {
+        if (
+          node.getBoundingClientRect().top > Math.min(220, innerHeight * 0.32)
+        )
+          break;
+        current = label;
+      }
+      setActive(current);
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
   return (
-    <motion.header
-      className={small ? "small" : ""}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: reduced ? 0 : 0.55 }}
-    >
-      <div className="wrap flex items-center justify-between">
-        <a className="logo" href="#top">
-          {siteConfig.name}
-          <span>.</span>
-        </a>
-        <nav className="hidden lg:flex" onMouseLeave={() => setHover("")}>
-          {links.map((l) => {
-            const content = (
-              <>
-                {hover === l && !reduced && (
+    <>
+      <motion.header
+        className={small ? "small" : ""}
+        initial={reduced ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease }}
+      >
+        <div className="wrap flex items-center justify-between">
+          <a className="brand-logo" href="#top">
+            <svg width="0" height="0" aria-hidden="true" className="absolute">
+              <defs>
+                <filter id="logo-alpha" colorInterpolationFilters="sRGB">
+                  <feColorMatrix
+                    values="1 0 0 0 0
+                                         0 1 0 0 0
+                                         0 0 1 0 0
+                                        -1.6 0 -1.6 0 3.14"
+                  />
+                </filter>
+              </defs>
+            </svg>
+            <img
+              src={siteConfig.logo}
+              alt={siteConfig.name}
+              width="1080"
+              height="1080"
+            />
+          </a>
+          <nav
+            className="hidden lg:flex"
+            aria-label="Основное меню"
+            onMouseLeave={() => setHover("")}
+            onBlur={() => setHover("")}
+          >
+            {links.map((l) => (
+              <a
+                key={l}
+                href={anchors[l]}
+                aria-current={active === l ? "location" : undefined}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) setHover(l);
+                }}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") setHover(l);
+                }}
+              >
+                {(hover || active) === l && (
                   <motion.span
-                    aria-hidden
-                    layoutId="nav-highlight"
                     className="nav-highlight"
-                    transition={{
-                      duration: 0.38,
-                      ease: [0.19, 0.89, 0.23, 1.08],
-                    }}
+                    layoutId="current-section"
+                    transition={{ duration: reduced ? 0 : 0.36, ease }}
                   />
                 )}
                 {l}
-              </>
-            );
-            const highlight = () => setHover(l);
-            return (
-              <a key={l} onMouseEnter={highlight} href={anchors[l]}>
-                {content}
               </a>
-            );
-          })}
-        </nav>
-        <div className="flex items-center gap-2">
-          <button className="btn primary" onClick={() => open(booking)}>
-            Записаться <ArrowUpRight />
-          </button>
-          <button
-            aria-label="Меню"
-            className="lg:hidden p-2"
-            onClick={() => open("Меню")}
-          >
-            <Menu />
-          </button>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <Button onClick={book}>Записаться</Button>
+            <button
+              className="menu-toggle lg:hidden"
+              aria-label="Меню"
+              onClick={() => menu.current?.showModal()}
+            >
+              <Menu />
+            </button>
+          </div>
         </div>
-      </div>
-    </motion.header>
+      </motion.header>
+      <dialog
+        className="mobile-nav"
+        onClick={(e) => {
+          if (
+            e.target === e.currentTarget &&
+            e.clientY > e.currentTarget.getBoundingClientRect().bottom
+          )
+            menu.current?.close();
+        }}
+        aria-label="Меню"
+        ref={menu}
+      >
+        <button aria-label="Закрыть" onClick={() => menu.current?.close()}>
+          <X />
+        </button>
+        {links.map((l, i) => (
+          <a
+            key={l}
+            href={anchors[l]}
+            aria-current={active === l ? "location" : undefined}
+            style={{ animationDelay: i * 55 + "ms" }}
+            onClick={() => menu.current?.close()}
+          >
+            {l}
+            <ArrowRight />
+          </a>
+        ))}
+      </dialog>
+    </>
   );
 }
 function Letters({ word, start }: { word: string; start: number }) {
@@ -93,15 +173,15 @@ function Letters({ word, start }: { word: string; start: number }) {
         <span
           className="letter"
           key={i}
-          style={{ animationDelay: 150 + (start + i) * 45 + "ms" }}
+          style={{ animationDelay: 150 + (start + i) * 18 + "ms" }}
         >
-          {letter}
+          {letter === " " ? "\u00a0" : letter}
         </span>
       ))}
     </>
   );
 }
-function Hero({ open }: Props) {
+function Hero() {
   const copy = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = copy.current!;
@@ -140,27 +220,32 @@ function Hero({ open }: Props) {
     <section className="hero-section" aria-labelledby="hero-title">
       <Bloom />
       <div ref={copy} className="wrap hero">
-        <p className="hero-location">
-          Салон красоты <span>•</span> Великий Новгород
-        </p>
-        <h1 id="hero-title" aria-label="Ваша точка красоты">
-          <span aria-hidden="true">
-            <span>
-              <Letters word="Ваша" start={0} />
-            </span>{" "}
-            <span>
-              <Letters word="точка" start={4} />
-            </span>
+        <p className="hero-location">{siteConfig.greeting}</p>
+        <h1 id="hero-title" aria-label={siteConfig.headline.join(" ")}>
+          <span aria-hidden="true" className="headline-start">
+            {siteConfig.headline[0].split(" ").map((word, i, words) => (
+              <span key={i}>
+                <Letters
+                  word={word}
+                  start={words.slice(0, i).join(" ").length}
+                />
+              </span>
+            ))}
           </span>{" "}
           <em aria-hidden="true">
-            <Letters word="красоты" start={9} />
+            <Letters
+              word={siteConfig.headline[1]}
+              start={siteConfig.headline[0].length}
+            />
           </em>
         </h1>
-        <p className="hero-description">{intro}</p>
+        <div className="hero-description">
+          <p className="hero-city">{siteConfig.salonType} • {contacts.city}</p>
+          <p>{siteConfig.intro}</p>
+          <p className="hero-summary">{siteConfig.teamSummary}</p>
+        </div>
         <div className="hero-actions">
-          <button className="btn primary" onClick={() => open(booking)}>
-            Записаться онлайн <ArrowUpRight />
-          </button>
+          <Button onClick={book}>Записаться онлайн</Button>
           <a className="hero-link" href="#services">
             Смотреть услуги <ChevronRight />
           </a>
@@ -169,88 +254,29 @@ function Hero({ open }: Props) {
     </section>
   );
 }
-function Panel({ title, open }: { title: string } & Props) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (title) ref.current?.showModal();
-  }, [title]);
-  return (
-    <dialog
-      className="quick-panel"
-      ref={ref}
-      aria-labelledby="heading"
-      onClose={() => open("")}
-      onClick={(e) => {
-        if (e.target === ref.current) ref.current.close();
-      }}
-    >
-      <div className="p-8">
-        <button
-          className="absolute right-4 top-4 p-2"
-          aria-label="Закрыть"
-          onClick={() => ref.current?.close()}
-        >
-          <X />
-        </button>
-        <h2 id="heading">{title}</h2>
-        {title === "Меню"
-          ? links.map((l) => (
-              <a
-                href={anchors[l]}
-                key={l}
-                onClick={() => ref.current?.close()}
-                className="flex justify-between w-full py-3 border-b border-black/10"
-              >
-                {l}
-                <ArrowRight />
-              </a>
-            ))
-          : "Это демонстрационная версия. Онлайн-запись пока не подключена."}
-      </div>
-    </dialog>
-  );
-}
 function App() {
-  const reduced = useReducedMotion();
   useEffect(() => {
     const hash = location.hash;
-    if (!Object.values(anchors).includes(hash)) return;
-    document.fonts.ready.then(() => {
-      if (location.hash === hash)
-        document
-          .getElementById(hash.slice(1))
-          ?.scrollIntoView({ behavior: "instant" });
-    });
+    if (Object.values(anchors).includes(hash))
+      document.fonts.ready.then(() => {
+        if (location.hash === hash)
+          document.querySelector(hash)?.scrollIntoView({ behavior: "instant" });
+      });
   }, []);
-  const [title, open] = useState("");
   return (
-    <div
-      id="top"
-      onPointerDown={(event) => {
-        if (event.pointerType === "mouse" || !event.isPrimary) return;
-        const control = (event.target as Element).closest("button, a");
-        if (!control || control.matches(":disabled")) return;
-        control.animate(
-          reduced
-            ? [{ opacity: 1 }, { opacity: 0.68, offset: 0.3 }, { opacity: 1 }]
-            : [{ scale: "1" }, { scale: ".95", offset: 0.3 }, { scale: "1" }],
-          { duration: 320, easing: "ease-out" },
-        );
-      }}
-    >
-      <Header open={open} />
+    <div id="top">
+      <Header />
       <main>
-        <Hero open={open} />
-        <ServicesSection onBook={() => open(booking)} />
+        <Hero />
+        <ServicesSection onBook={book} />
         <AboutSection />
-        <TeamSection onBook={() => open(booking)} />
+        <TeamSection />
         <GallerySection />
         <ReviewsSection />
-        <ContactsSection onBook={() => open(booking)} />
-        <BookingCTA onBook={() => open(booking)} />
+        <ContactsSection onBook={book} />
+        <BookingCTA onBook={book} />
       </main>
       <Footer />
-      <Panel title={title} open={open} />
     </div>
   );
 }

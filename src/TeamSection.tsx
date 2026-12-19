@@ -6,7 +6,7 @@ import { TeamFilter } from "./TeamFilter";
 import { TeamCarousel } from "./TeamCarousel";
 import { MasterModal } from "./MasterModal";
 
-export function TeamSection({ onBook }: { onBook: () => void }) {
+export function TeamSection() {
   const reduced = useReducedMotion();
   const enter = {
     initial: reduced ? (false as const) : { opacity: 0, y: 16 },
@@ -31,18 +31,12 @@ export function TeamSection({ onBook }: { onBook: () => void }) {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="team-lead"
         >
-          Более 25 специалистов разных направлений
+          Выберите направление, чтобы познакомиться с мастерами
         </motion.p>
         <TeamFilter active={category} select={select} />
         <TeamCarousel items={items} category={category} open={open} />
       </div>
-      {profile && (
-        <MasterModal
-          master={profile}
-          onClose={() => open(null)}
-          onBook={onBook}
-        />
-      )}
+      {profile && <MasterModal master={profile} onClose={() => open(null)} />}
     </section>
   );
 }

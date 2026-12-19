@@ -16,8 +16,11 @@ export function GalleryLightbox({
   const [closing, exit] = useState(false);
   const reduced = useReducedMotion();
   const photo = gallery[index];
-  const step = (by: number) =>
+  const direction = useRef(0);
+  const step = (by: number) => {
+    direction.current = by;
     set((i) => (i + by + gallery.length) % gallery.length);
+  };
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -62,8 +65,16 @@ export function GalleryLightbox({
           src={photo.src}
           alt={photo.alt}
           draggable={false}
-          initial={reduced ? false : { opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={
+            reduced
+              ? false
+              : {
+                  opacity: 0,
+                  scale: direction.current ? 1 : 0.94,
+                  x: direction.current * 24,
+                }
+          }
+          animate={{ opacity: 1, scale: 1, x: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}

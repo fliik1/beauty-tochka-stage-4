@@ -13,7 +13,7 @@ export const gallery: {
   { src: "/services/manicure.webp", alt: "Маникюр с голубыми акцентами" },
   { src: "/salon/waves.webp", alt: "Вечерняя укладка с крупными локонами" },
   { src: "/services/lashes.webp", alt: "Наращивание ресниц крупным планом" },
-  { src: "/salon/lounge-1080.webp", alt: "Зелёные кресла в зоне отдыха" },
+  { src: "/salon/pedicure-room.webp", alt: "Кабинет педикюра" },
   {
     src: "/services/brows.webp",
     alt: "Оформление бровей",

@@ -492,3 +492,18 @@ footer :focus-visible {
 .photo-grid button:focus-visible {
   outline-offset: 2px;
 }
+.photo-grid img {
+  filter: saturate(0.94);
+}
+.lightbox[open] {
+  height: 100dvh;
+}
+.footer-bottom {
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+}
+@media (hover: none) {
+  .lightbox button:hover,
+  .review-controls button:enabled:hover {
+    transform: none;
+  }
+}

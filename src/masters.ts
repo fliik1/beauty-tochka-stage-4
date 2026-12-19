@@ -8,101 +8,192 @@ export const categories = {
   removal: "Эпиляция и депиляция",
   massage: "Массаж",
   permanent: "Перманентный макияж",
+  makeup: "Макияж",
 } as const;
-
 export type Category = keyof typeof categories;
-export type Master = {
+const directions = {
+  manicure: ["nails", "Маникюр"],
+  pedicure: ["nails", "Педикюр"],
+  podology: ["podology", "Подология"],
+  hair: ["hair", "Парикмахерские услуги"],
+  lashes: ["eyes", "Наращивание ресниц"],
+  brows: ["eyes", "Оформление бровей"],
+  skincare: ["skincare", "Косметология"],
+  laser: ["removal", "Лазерная эпиляция"],
+  depilation: ["removal", "Депиляция"],
+  massage: ["massage", "Массаж"],
+  permanent: ["permanent", "Перманентный макияж"],
+  makeup: ["makeup", "Макияж"],
+} as const;
+type Profile = {
   id: string;
   name: string;
   role: string;
-  categories: Exclude<Category, "all">[];
-  description: string;
-  services: string[];
+  directions: (keyof typeof directions)[];
+  admin?: boolean;
+  description?: string;
   experience?: string;
   works?: { src: string; alt: string }[];
+  noPhoto?: boolean;
 };
-
-// Имена и направления из профиля салона dikidi.net/1136447.
-// Не привязываем общую галерею к мастерам без подтверждённого авторства.
-export const masters: Master[] = [
+// Публичные карточки и перечни услуг https://dikidi.ru/1136447. ID совпадает с DIKIDI.
+const profiles: Profile[] = [
   {
-    id: "abramova",
-    name: "Яна Абрамова",
-    role: "Мастер педикюра, подолог",
-    categories: ["nails", "podology"],
-    description:
-      "Яна работает с ногтями и кожей стоп. При записи расскажите, нужен ли вам эстетический педикюр или вы хотите обсудить уход с подологом.",
-    services: ["Педикюр", "Подология"],
+    id: "3715410",
+    name: "Татьяна Корниенко",
+    role: "Мастер лазерной эпиляции, массажист",
+    directions: ["laser", "massage"],
   },
   {
-    id: "vyatkina",
-    name: "Виктория Вяткина",
-    role: "Парикмахер, бровист",
-    categories: ["hair", "eyes"],
-    description:
-      "К Виктории можно обратиться за уходом для волос и оформлением бровей. Отдельное направление её работы — реконструкция волос.",
-    services: [
-      "Парикмахерские услуги",
-      "Реконструкция волос",
-      "Оформление бровей",
-    ],
+    id: "3813560",
+    name: "Ольга Васильева",
+    role: "Топ-мастер маникюра/педикюра",
+    directions: ["manicure", "pedicure"],
   },
   {
-    id: "hraputina",
+    id: "3884427",
+    name: "Екатерина Балашова",
+    role: "Лэшмейкер",
+    directions: ["lashes"],
+  },
+  {
+    id: "3944984",
+    name: "Елена Говорухина",
+    role: "Мастер депиляции и лазерной эпиляции",
+    directions: ["depilation", "laser"],
+  },
+  {
+    id: "3971917",
+    name: "Анна Самбор",
+    role: "Массажист",
+    directions: ["massage"],
+  },
+  {
+    id: "4036383",
+    name: "Арина Шулаева",
+    role: "Топ-мастер маникюра/педикюра",
+    directions: ["manicure", "pedicure"],
+  },
+  {
+    id: "4077040",
+    name: "Елена Шеддад",
+    role: "Про-мастер маникюра/педикюра",
+    directions: ["manicure", "pedicure"],
+  },
+  {
+    id: "4195947",
+    name: "Анастасия Логинова",
+    role: "Топ-лэшмейкер",
+    directions: ["lashes"],
+  },
+  {
+    id: "4199657",
+    name: "Кристина Ремизова",
+    role: "Мастер маникюра/педикюра",
+    directions: ["manicure", "pedicure"],
+  },
+  {
+    id: "4199678",
+    name: "Вероника Майер",
+    role: "Топ-мастер маникюра/педикюра",
+    directions: ["manicure", "pedicure"],
+  },
+  {
+    id: "4344750",
+    name: "Виолетта Раскина",
+    role: "Подолог",
+    directions: ["pedicure", "podology"],
+  },
+  {
+    id: "4396737",
     name: "Ольга Храпутина",
     role: "Косметолог",
-    categories: ["skincare"],
-    description:
-      "Ольга занимается уходом за кожей лица. На встрече можно обсудить состояние кожи и подобрать уход с учётом средств, которыми вы уже пользуетесь.",
-    services: ["Косметология"],
+    directions: ["skincare", "massage"],
   },
   {
-    id: "govoruhina",
-    name: "Елена Говорухина",
-    role: "Мастер эпиляции и депиляции",
-    categories: ["removal"],
-    description:
-      "Елена работает с двумя способами удаления волос. Если вы ещё не выбрали метод, укажите при записи интересующую зону и обсудите варианты с мастером.",
-    services: ["Лазерная эпиляция", "Депиляция"],
-  },
-  {
-    id: "mayer",
-    name: "Вероника Майер",
-    role: "Мастер маникюра и педикюра",
-    categories: ["nails"],
-    description:
-      "Вероника занимается уходом за руками и стопами. С ней можно обсудить длину, форму ногтей и сочетание оттенков для маникюра и педикюра.",
-    services: ["Маникюр", "Педикюр"],
-  },
-  {
-    id: "dimitryuk",
+    id: "4458478",
     name: "Дмитрий Димитрюк",
     role: "Массажист",
-    categories: ["massage"],
-    description:
-      "Перед массажем расскажите Дмитрию, где чувствуете напряжение. Во время сеанса можно попросить изменить силу нажатия.",
-    services: ["Массаж"],
+    directions: ["massage"],
   },
   {
-    id: "loginova",
-    name: "Анастасия Логинова",
-    role: "Лэшмейкер",
-    categories: ["eyes"],
-    description:
-      "Анастасия занимается наращиванием ресниц. Длину, изгиб и объём можно обсудить с ней по фотографии желаемого результата.",
-    services: ["Наращивание ресниц"],
+    id: "4464498",
+    name: "Надежда Екимова",
+    role: "Визажист",
+    directions: ["makeup"],
+    admin: true,
   },
   {
-    id: "sereda",
+    id: "4466253",
+    name: "Виктория Вяткина",
+    role: "Парикмахер, бровист, мастер реконструкции волос",
+    directions: ["hair", "brows"],
+  },
+  {
+    id: "4487695",
+    name: "Яна Габерт",
+    role: "Мастер маникюра",
+    directions: ["manicure"],
+  },
+  {
+    id: "4490923",
+    name: "Яна Абрамова",
+    role: "Топ-мастер педикюра, подолог",
+    directions: ["pedicure", "podology"],
+  },
+  {
+    id: "4498394",
+    name: "Илона Чалова",
+    role: "Бровист, ламимейкер, мастер ПМ",
+    directions: ["permanent", "brows"],
+  },
+  {
+    id: "4579025",
+    name: "Александра Курасова",
+    role: "Про-лэшмейкер",
+    directions: ["lashes"],
+  },
+  {
+    id: "4609150",
+    name: "Игорь Кудаев",
+    role: "Массажист",
+    directions: ["massage"],
+    admin: true,
+  },
+  {
+    id: "4611972",
+    name: "Алёна Козлова",
+    role: "Топ-мастер маникюра/педикюра",
+    directions: ["manicure", "pedicure"],
+  },
+  {
+    id: "4625619",
+    name: "Елена Гуменюк",
+    role: "Косметолог, мастер лазерной эпиляции",
+    directions: ["skincare", "laser"],
+  },
+  {
+    id: "4691553",
     name: "Айгюль Середа",
-    role: "Парикмахер",
-    categories: ["hair"],
-    description:
-      "К Айгюль можно обратиться за изменением причёски. Расскажите, какую длину хотите сохранить и сколько времени обычно уделяете укладке.",
-    services: ["Парикмахерские услуги"],
+    role: "Топ-парикмахер, колорист",
+    directions: ["hair"],
+  },
+  {
+    id: "ekaterina-kolbus",
+    name: "Екатерина Колбус",
+    role: "Топ-мастер ПМ",
+    directions: ["permanent"],
   },
 ];
-
+export const masters = profiles.map((profile) => ({
+  ...profile,
+  categories: profile.directions.map((d) => directions[d][0]),
+  services: profile.directions.map((d) => directions[d][1]),
+}));
+export type Master = (typeof masters)[number];
+export function forService(id: string) {
+  return masters.filter((m) => m.directions.some((d) => d === id));
+}
 export function portrait(id: string) {
   return {
     src: `/salon/${id}-720.webp`,

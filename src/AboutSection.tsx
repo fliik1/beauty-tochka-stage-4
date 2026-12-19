@@ -1,3 +1,5 @@
+import { siteConfig } from "./siteConfig";
+import { Button } from "./Button";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useReducedMotion } from "./motionPreference";
@@ -29,10 +31,8 @@ export function AboutSection() {
         <div className="interiors">
           <motion.div className="lounge" {...reveal()}>
             <motion.img
-              src="/salon/lounge-1080.webp"
-              srcSet="/salon/lounge-540.webp 540w, /salon/lounge-1080.webp 1080w"
-              sizes="(max-width:760px) 70vw, 36vw"
-              alt="Зона отдыха BEAUTY ТОЧКА с зелёными креслами и растениями"
+              src={siteConfig.aboutPhoto}
+              alt="Рабочие места мастеров маникюра BEAUTY ТОЧКА"
               width="1080"
               height="1440"
               loading="lazy"
@@ -59,32 +59,8 @@ export function AboutSection() {
             <br />
             <em>заботятся о вас</em>
           </motion.h2>
-          <motion.p
-            className="about-text"
-            initial={reduced ? false : "hidden"}
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.16 }}
-            transition={{ staggerChildren: 0.024 }}
-          >
-            {"BEAUTY ТОЧКА — салон красоты в Великом Новгороде, объединивший 11 направлений и более 25 специалистов. Здесь можно подобрать услуги для ухода за волосами, ногтями, лицом и телом в одном месте."
-              .split(" ")
-              .map((word, i) => (
-                <span key={i}>
-                  <motion.span
-                    style={{ display: "inline-block" }}
-                    variants={{
-                      hidden: { opacity: 0.38, y: "0.18em" },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { duration: 0.45 },
-                      },
-                    }}
-                  >
-                    {word}
-                  </motion.span>{" "}
-                </span>
-              ))}
+          <motion.p className="about-text" {...reveal(0.06)}>
+            {siteConfig.aboutText}
           </motion.p>
           <dl className="salon-stats">
             <motion.div {...reveal()}>
@@ -96,9 +72,9 @@ export function AboutSection() {
               <dd>11</dd>
             </motion.div>
           </dl>
-          <motion.a {...reveal()} className="btn secondary" href="#team">
-            Познакомиться с командой <ArrowRight />
-          </motion.a>
+          <Button variant="secondary" href="#team" icon={<ArrowRight />}>
+            Познакомиться с командой
+          </Button>
         </div>
       </div>
     </section>

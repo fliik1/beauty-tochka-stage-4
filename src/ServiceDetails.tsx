@@ -1,4 +1,8 @@
-import { ArrowUpRight, X } from "lucide-react";
+import { PriceList } from "./PriceList";
+import { forService, portrait, type Master } from "./masters";
+import { MasterModal } from "./MasterModal";
+import { Button } from "./Button";
+import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { useReducedMotion } from "./motionPreference";
 import { useEffect, useRef, useState } from "react";
@@ -11,10 +15,13 @@ export function ServiceDetails({
   onBook,
   inline = false,
 }: Props & { inline?: boolean }) {
+  const [selected, select] = useState<Master | null>(null);
+  const staff = forService(service.id);
   return (
     <div className="details">
       <figure>
         <img
+          loading={inline ? "lazy" : "eager"}
           src={photoUrl(service)}
           alt={service.alt}
           style={{ objectPosition: service.position }}
@@ -25,16 +32,27 @@ export function ServiceDetails({
       <div className="details-copy">
         {!inline && <h2 id="service-title">{service.name}</h2>}
         <p>{service.description}</p>
-        {!!service.procedures?.length && (
-          <ul aria-label="Процедуры">
-            {service.procedures.map((item) => (
-              <li key={item}>{item}</li>
+        <PriceList service={service.id} />
+        {staff.length > 0 && (
+          <div className="service-staff">
+            <h3>Мастера</h3>
+            {staff.map((m) => (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                key={m.id}
+                onClick={() => select(m)}
+              >
+                <img {...portrait(m.id)} sizes="48px" alt="" loading="lazy" />
+                <span>{m.name}</span>
+              </button>
             ))}
-          </ul>
+          </div>
         )}
-        <button className="btn primary" onClick={onBook}>
-          Записаться <ArrowUpRight />
-        </button>
+        <Button onClick={onBook}>Записаться</Button>
+        {selected && (
+          <MasterModal master={selected} onClose={() => select(null)} />
+        )}
       </div>
     </div>
   );

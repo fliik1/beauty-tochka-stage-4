@@ -1,17 +1,20 @@
+import { PriceList } from "./PriceList";
+import { createPortal } from "react-dom";
+import { phoneLink } from "./contacts";
+import { siteConfig } from "./siteConfig";
+import { Button } from "./Button";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useReducedMotion } from "./motionPreference";
-import { ArrowUpRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { portrait, type Master } from "./masters";
 
 export function MasterModal({
   master,
   onClose,
-  onBook,
 }: {
   master: Master;
   onClose: () => void;
-  onBook: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [closing, setClosing] = useState(false);
@@ -21,7 +24,7 @@ export function MasterModal({
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  return (
+  return createPortal(
     <motion.dialog
       ref={ref}
       className="master-modal"
@@ -55,23 +58,22 @@ export function MasterModal({
         >
           <X />
         </button>
-        <img
-          className="profile-photo"
-          {...portrait(master.id)}
-          sizes="(max-width:680px) 90vw, 400px"
-          alt={master.name}
-        />
+        {master.noPhoto ? (
+          <div className="profile-photo profile-no-photo">Фото скоро появится</div>
+        ) : (
+          <img
+            className="profile-photo"
+            {...portrait(master.id)}
+            sizes="(max-width:680px) 90vw, 400px"
+            alt={master.name}
+          />
+        )}
         <div className="profile-copy">
           <h2 id="master-title">{master.name}</h2>
           <p className="master-role">{master.role}</p>
-          <p>{master.description}</p>
+          {master.description && <p>{master.description}</p>}
           {master.experience && <p>Стаж — {master.experience}</p>}
-          <h3>Услуги</h3>
-          <ul>
-            {master.services.map((service) => (
-              <li key={service}>{service}</li>
-            ))}
-          </ul>
+          <PriceList master={master.id} />
           {!!master.works?.length && (
             <>
               <h3>Примеры работ</h3>
@@ -82,11 +84,16 @@ export function MasterModal({
               </div>
             </>
           )}
-          <button className="btn primary" onClick={onBook}>
-            Записаться к мастеру <ArrowUpRight />
-          </button>
+          {master.admin ? (
+            <Button href={phoneLink}>Через администратора</Button>
+          ) : (
+            <Button external href={siteConfig.masterBooking + master.id}>
+              Записаться к мастеру
+            </Button>
+          )}
         </div>
       </div>
-    </motion.dialog>
+    </motion.dialog>,
+    document.body,
   );
 }

@@ -20,13 +20,17 @@ export function MasterCard({
         viewport={{ once: true }}
         transition={{ duration: reduced ? 0 : 0.52 }}
       >
-        <img
-          {...portrait(master.id)}
-          alt=""
-          sizes="(max-width:680px) 69vw, (max-width:1050px) 30vw, 21vw"
-          loading="lazy"
-          draggable={false}
-        />
+        {master.noPhoto ? (
+          <span className="master-no-photo">Фото скоро появится</span>
+        ) : (
+          <img
+            {...portrait(master.id)}
+            alt=""
+            sizes="(max-width:680px) 69vw, (max-width:1050px) 30vw, 21vw"
+            loading="lazy"
+            draggable={false}
+          />
+        )}
       </motion.span>
       <span className="master-name">
         {master.name}

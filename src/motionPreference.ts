@@ -1,17 +1,9 @@
 import { useSyncExternalStore } from "react";
 
-const url = new URL(location.href);
-const mode = url.searchParams.get("motion");
-const preview =
-  mode === "on" || (mode === null && history.state?.motionPreview === true);
-if (mode === "on") {
-  url.searchParams.delete("motion");
-  history.replaceState({ ...history.state, motionPreview: true }, "", url);
-}
 const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function isReduced() {
-  return !preview && preference.matches;
+  return preference.matches;
 }
 
 function syncStyles() {

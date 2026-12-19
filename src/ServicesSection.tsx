@@ -71,12 +71,13 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
 
   useEffect(() => {
     if (!near) return;
-    for (const item of services) {
+    const index = mobile ? (expanded ?? 0) : active;
+    for (const item of services.slice(Math.max(0, index - 1), index + 2)) {
       const image = new Image();
       image.fetchPriority = "low";
       image.src = photoUrl(item);
     }
-  }, [near]);
+  }, [near, active, expanded, mobile]);
   useEffect(() => {
     if (mobile) setDrawer(null);
   }, [mobile]);
@@ -90,7 +91,7 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
 
   function reveal(delay: number) {
     return {
-      initial: reduced ? { opacity: 0.55 } : { opacity: 0, y: 14 },
+      initial: reduced ? (false as const) : { opacity: 0, y: 14 },
       whileInView: { opacity: 1, y: 0 },
       viewport: { once: true },
       transition: {
@@ -110,7 +111,7 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
       <div className="wrap">
         <motion.div className="catalog-heading" {...reveal(0)}>
           <h2 id="services-title">
-            Наши <em>услуги</em>
+            Услуги <em>и цены</em>
           </h2>
           <p>11 направлений красоты и ухода в одном пространстве</p>
         </motion.div>
@@ -120,7 +121,7 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
               const isOpen = mobile && expanded === i;
               const selected = mobile ? isOpen : active === i;
               return (
-                <motion.li key={item.id} {...reveal(i * 0.028)}>
+                <motion.li key={item.id} {...reveal((i % 5) * 0.05)}>
                   <button
                     className="service-row"
                     data-selected={selected}
@@ -128,7 +129,7 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
                     aria-controls={mobile ? "details-" + item.id : undefined}
                     aria-haspopup={mobile ? undefined : "dialog"}
                     id={"row-" + item.id}
-                    onPointerMove={(e) => {
+                    onPointerEnter={(e) => {
                       if (!mobile && e.pointerType !== "touch" && !drawer)
                         setActive(i);
                     }}
