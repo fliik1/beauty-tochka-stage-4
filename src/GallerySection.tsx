@@ -10,6 +10,7 @@ const GalleryLightbox = lazy(() =>
 );
 
 import { thumbnail } from "./photos";
+import { assetUrl } from "./assetUrl";
 export function GallerySection() {
   const [active, open] = useState<number | null>(null);
 
@@ -35,8 +36,8 @@ export function GallerySection() {
               variants={appear}
             >
               <img
-                src={item.src}
-                {...thumbnail(item.src)}
+                src={assetUrl(item.src)}
+                {...thumbnail(assetUrl(item.src))}
                 alt={item.alt}
                 loading="lazy"
                 decoding="async"

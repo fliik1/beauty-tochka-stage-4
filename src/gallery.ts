@@ -21,3 +21,4 @@ export const gallery: {
   },
   { src: "/salon/flowers.webp", alt: "Цветы и фирменные материалы салона" },
 ];
+

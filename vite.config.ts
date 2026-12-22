@@ -9,6 +9,7 @@ const headers = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 export default defineConfig({
+  base: process.env.GITHUB_ACTIONS === "true" ? "/beauty-tochka-stage-4/" : "/",
   plugins: [
     react(),
     tailwind(),

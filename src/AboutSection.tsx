@@ -1,4 +1,5 @@
 import { siteConfig } from "./siteConfig";
+import { assetUrl } from "./assetUrl";
 import { Button } from "./Button";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
@@ -31,10 +32,10 @@ export function AboutSection() {
         <div className="interiors">
           <motion.div className="lounge" {...reveal()}>
             <motion.img
-              src={siteConfig.aboutPhoto}
+              src={assetUrl(siteConfig.aboutPhoto)}
               srcSet={
                 import.meta.env.PROD
-                  ? "/salon/room-small.webp 480w, /salon/room.webp 1080w"
+                  ? `${assetUrl("/salon/room-small.webp")} 480w, ${assetUrl("/salon/room.webp")} 1080w`
                   : undefined
               }
               sizes="(max-width:760px) 85vw, 41vw"
@@ -47,8 +48,8 @@ export function AboutSection() {
           </motion.div>
           <motion.div className="mirror" style={{ y: reduced ? 0 : lift }}>
             <motion.img
-              src="/salon/mirror-640.webp"
-              srcSet="/salon/mirror-320.webp 320w, /salon/mirror-640.webp 640w"
+              src={assetUrl("/salon/mirror-640.webp")}
+              srcSet={`${assetUrl("/salon/mirror-320.webp")} 320w, ${assetUrl("/salon/mirror-640.webp")} 640w`}
               sizes="(max-width:760px) 38vw, 19vw"
               alt="Детали рабочего места у зеркала"
               width="640"

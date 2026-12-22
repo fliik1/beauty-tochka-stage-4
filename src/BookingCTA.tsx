@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { useReducedMotion } from "./motionPreference";
 import { siteConfig } from "./siteConfig";
+import { assetUrl } from "./assetUrl";
 
 export function BookingCTA({ onBook }: { onBook: () => void }) {
   const ref = useRef<HTMLElement>(null);
@@ -22,7 +23,7 @@ export function BookingCTA({ onBook }: { onBook: () => void }) {
       <div
         className="wood-detail"
         aria-hidden="true"
-        style={{ backgroundImage: "url(" + siteConfig.wood + ")" }}
+        style={{ backgroundImage: "url(" + assetUrl(siteConfig.wood) + ")" }}
       />
       <motion.svg
         aria-hidden="true"

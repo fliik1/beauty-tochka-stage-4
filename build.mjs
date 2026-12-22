@@ -6,6 +6,10 @@ import { siteConfig } from "./src/siteConfig.ts";
 import { gallery } from "./src/gallery.ts";
 const mode = process.argv.includes("--test") ? "staging" : "production";
 const live = mode === "production";
+const basePath =
+  process.env.GITHUB_ACTIONS === "true" ? "/beauty-tochka-stage-4/" : "/";
+const localAssetPath = (path) =>
+  "/" + path.replace(basePath, "").replace(/^\/+/, "");
 const { url } = seo;
 if (new URL(url).origin + "/" !== url || !url.startsWith("https://"))
   throw Error("Invalid canonical URL");
@@ -45,7 +49,7 @@ html = html
       fonts
         .map(
           (f) =>
-            '<link rel="preload" href="/assets/' +
+            '<link rel="preload" href="' + basePath + "assets/" +
             f +
             '" as="font" type="font/woff2" crossorigin>',
         )
@@ -74,7 +78,7 @@ for (const size of [180, 192, 512]) {
     .toFile("dist/" + file);
   if (size !== 180)
     icons.push({
-      src: "/" + file,
+      src: basePath + file,
       sizes: size + "x" + size,
       type: "image/png",
     });
@@ -85,7 +89,7 @@ await save(
     name: siteConfig.name,
     short_name: siteConfig.name,
     lang: "ru",
-    start_url: "/",
+    start_url: basePath,
     display: "browser",
     theme_color: "#dceef7",
     background_color: "#eef7fb",
@@ -95,17 +99,18 @@ await save(
 const photos = new Set([
   siteConfig.aboutPhoto,
   ...gallery.map((p) => p.src),
-  ...(await readdir("public/services")).map((f) => "/services/" + f),
+  ...(await readdir("public/services")).map((f) => basePath + "services/" + f),
 ]);
 for (const src of photos) {
-  const photo = sharp("public" + src);
+  const localPath = localAssetPath(src);
+  const photo = sharp("public" + localPath);
   if ((await photo.metadata()).width > 500)
     await photo
       .resize(480)
       .webp({ quality: 86 })
-      .toFile("dist" + src.replace(".webp", "-small.webp"));
+      .toFile("dist" + localPath.replace(".webp", "-small.webp"));
 }
-const logo = sharp("public" + siteConfig.logo);
+const logo = sharp("public" + localAssetPath(siteConfig.logo));
 await logo
   .clone()
   .resize(420)
