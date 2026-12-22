@@ -1,4 +1,15 @@
 @import "tailwindcss";
+:where(a,button,[tabindex]):focus-visible {
+  outline: 3px solid #243c3b;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+@media (pointer: coarse) {
+  button[aria-label], nav a { min-height: 44px; min-width: 44px; }
+}
+@media (scripting: none) {
+  #root [style*="opacity:0"], #root [style*="opacity: 0"] { opacity: 1 !important; transform: none !important; }
+}
 @theme {
   --color-skysoft: #dceef7;
   --color-ice: #eef7fb;
@@ -691,6 +702,10 @@ html {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  :is(header, main) :is(h2, .master-picture, .catalog-heading, .service-list li, .team-lead, .booking-cta .wrap, .photo-grid button, .team-track, .lounge, .mirror) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   html {
     scroll-behavior: auto;
   }

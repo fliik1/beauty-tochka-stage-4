@@ -11,8 +11,9 @@ export const siteConfig = {
   headline: ["Место соприкосновения", "с прекрасным"],
   intro:
     "Позвольте нам позаботиться о Вашей красоте и благополучии. Здесь Вы найдёте широкий спектр услуг для ухода за собой — от кончиков волос до кончиков пальцев.",
-  teamSummary: "Более 11 бьюти-направлений и более 25 специалистов в одном пространстве.",
+  teamSummary: "11 бьюти-направлений и более 25 специалистов в одном пространстве.",
   vk: "https://vk.ru/beautytochka53",
+  telegram: "https://t.me/Beauty_tochka53",
   reviews: "https://yandex.ru/maps/org/beauty_tochka/45970058290/reviews/",
   wood: "/salon/wood.webp",
 };

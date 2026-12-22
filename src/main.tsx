@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useReducedMotion } from "./motionPreference";
@@ -88,7 +88,8 @@ function Header() {
               </defs>
             </svg>
             <img
-              src={siteConfig.logo}
+              src={import.meta.env.BASE_URL + (import.meta.env.PROD ? "salon/logo.webp" : siteConfig.logo.slice(1))}
+              fetchPriority="high"
               alt={siteConfig.name}
               width="1080"
               height="1080"
@@ -194,11 +195,6 @@ function Hero() {
       );
     };
     const observer = new IntersectionObserver(([entry]) => {
-      if (visible && !entry.isIntersecting && !document.hidden) {
-        for (const effect of node.getAnimations({ subtree: true })) {
-          if (effect instanceof CSSAnimation) effect.currentTime = 0;
-        }
-      }
       visible = entry.isIntersecting;
       update();
     });
@@ -229,6 +225,7 @@ function Hero() {
                   word={word}
                   start={words.slice(0, i).join(" ").length}
                 />
+                {i < words.length - 1 ? " " : ""}
               </span>
             ))}
           </span>{" "}
@@ -240,7 +237,9 @@ function Hero() {
           </em>
         </h1>
         <div className="hero-description">
-          <p className="hero-city">{siteConfig.salonType} • {contacts.city}</p>
+          <p className="hero-city">
+            {siteConfig.salonType} • {contacts.city}
+          </p>
           <p>{siteConfig.intro}</p>
           <p className="hero-summary">{siteConfig.teamSummary}</p>
         </div>
@@ -254,7 +253,7 @@ function Hero() {
     </section>
   );
 }
-function App() {
+export function App() {
   useEffect(() => {
     const hash = location.hash;
     if (Object.values(anchors).includes(hash))
@@ -280,4 +279,9 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+if (!import.meta.env.SSR) {
+  const root = document.getElementById("root")!;
+  if (root.hasChildNodes()) hydrateRoot(root, <App />);
+  else createRoot(root).render(<App />);
+  if (import.meta.env.VITE_METRIKA_ID) void import("./metrics");
+}

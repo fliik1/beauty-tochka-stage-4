@@ -26,6 +26,9 @@ export function ContactsSection({ onBook }: { onBook: () => void }) {
             <a href={siteConfig.vk} target="_blank" rel="noreferrer">
               ВКонтакте <ArrowUpRight size={17} />
             </a>
+            <a href={siteConfig.telegram} target="_blank" rel="noreferrer">
+              Telegram <ArrowUpRight size={17} />
+            </a>
           </address>
           <div className="contact-actions">
             <Button onClick={onBook}>Записаться онлайн</Button>

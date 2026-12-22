@@ -59,6 +59,13 @@ export const services: Service[] = [
     alt: "Портрет девушки с аккуратно уложенными бровями",
   },
   {
+    id: "lash-styling",
+    name: "Оформление ресниц",
+    description:
+      "Уход и оформление ресниц. Доступные процедуры и подходящий вариант можно обсудить с мастером.",
+    alt: "Ресницы с естественным изгибом",
+  },
+  {
     id: "permanent",
     name: "Перманентный макияж",
     description:
@@ -90,4 +97,5 @@ export const services: Service[] = [
   },
 ];
 
-export const photoUrl = (service: Service) => `/services/${service.id}.webp`;
+export const photoUrl = (service: Service) =>
+  `${import.meta.env.BASE_URL}services/${service.id}.webp`;

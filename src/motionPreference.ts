@@ -1,23 +1,29 @@
 import { useSyncExternalStore } from "react";
 
-const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+const preference =
+  typeof window !== "undefined"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
 
 function isReduced() {
-  return preference.matches;
+  return preference?.matches ?? false;
 }
 
 function syncStyles() {
   document.documentElement.dataset.motion = isReduced() ? "reduced" : "full";
 }
 
-syncStyles();
-preference.addEventListener("change", syncStyles);
+if (preference) {
+  syncStyles();
+  preference.addEventListener("change", syncStyles);
+}
 
 function subscribe(notify: () => void) {
+  if (!preference) return () => {};
   preference.addEventListener("change", notify);
   return () => preference.removeEventListener("change", notify);
 }
 
 export function useReducedMotion() {
-  return useSyncExternalStore(subscribe, isReduced);
+  return useSyncExternalStore(subscribe, isReduced, () => false);
 }

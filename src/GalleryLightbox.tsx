@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { gallery } from "./gallery";
+import { thumbnail } from "./photos";
 import { useReducedMotion } from "./motionPreference";
 
 export function GalleryLightbox({
@@ -63,6 +64,7 @@ export function GalleryLightbox({
         <motion.img
           key={photo.src}
           src={photo.src}
+          {...thumbnail(photo.src, "95vw")}
           alt={photo.alt}
           draggable={false}
           initial={

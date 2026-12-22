@@ -18,6 +18,7 @@ const directions = {
   hair: ["hair", "Парикмахерские услуги"],
   lashes: ["eyes", "Наращивание ресниц"],
   brows: ["eyes", "Оформление бровей"],
+  "lash-styling": ["eyes", "Оформление ресниц"],
   skincare: ["skincare", "Косметология"],
   laser: ["removal", "Лазерная эпиляция"],
   depilation: ["removal", "Депиляция"],
@@ -107,7 +108,7 @@ const profiles: Profile[] = [
   {
     id: "4396737",
     name: "Ольга Храпутина",
-    role: "Косметолог",
+    role: "Косметолог, массажист",
     directions: ["skincare", "massage"],
   },
   {
@@ -145,7 +146,7 @@ const profiles: Profile[] = [
     id: "4498394",
     name: "Илона Чалова",
     role: "Бровист, ламимейкер, мастер ПМ",
-    directions: ["permanent", "brows"],
+    directions: ["permanent", "brows", "lash-styling"],
   },
   {
     id: "4579025",
@@ -195,9 +196,10 @@ export function forService(id: string) {
   return masters.filter((m) => m.directions.some((d) => d === id));
 }
 export function portrait(id: string) {
+  const base = import.meta.env.BASE_URL;
   return {
-    src: `/salon/${id}-720.webp`,
-    srcSet: `/salon/${id}-360.webp 360w, /salon/${id}-720.webp 720w`,
+    src: `${base}salon/${id}-720.webp`,
+    srcSet: `${base}salon/${id}-360.webp 360w, ${base}salon/${id}-720.webp 720w`,
     width: 720,
     height: 960,
   };

@@ -26,6 +26,9 @@ export function Footer() {
             <a href={siteConfig.vk} target="_blank" rel="noreferrer">
               ВКонтакте <ArrowUpRight size={16} />
             </a>
+            <a href={siteConfig.telegram} target="_blank" rel="noreferrer">
+              Telegram <ArrowUpRight size={16} />
+            </a>
           </address>
         </div>
         <div className="footer-bottom">

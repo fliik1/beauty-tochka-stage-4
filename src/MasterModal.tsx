@@ -84,7 +84,7 @@ export function MasterModal({
               </div>
             </>
           )}
-          {master.admin ? (
+          {master.admin || !/^\d+$/.test(master.id) ? (
             <Button href={phoneLink}>Через администратора</Button>
           ) : (
             <Button external href={siteConfig.masterBooking + master.id}>

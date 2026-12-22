@@ -173,10 +173,14 @@ html:has(dialog:modal) {
   padding: 0 var(--inset) var(--inset);
   line-height: 1.65;
 }
-.details-copy h2 {
-  margin: 28px 0 18px;
+.details > h2 {
+  padding: 28px calc(var(--inset) + 52px) 18px var(--inset);
+  overflow-wrap: anywhere;
   font-size: clamp(44px, 3.8vw, 72px);
   letter-spacing: -0.04em;
+}
+.service-drawer .details-copy {
+  padding-top: 24px;
 }
 .details-copy ul {
   margin-top: 24px;
@@ -328,6 +332,31 @@ html[data-motion="reduced"] {
 .rates h4 {
   font-weight: 700;
   margin: 20px 0 10px;
+}
+.rates-tabs {
+  display: flex;
+  gap: 24px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid #365e5830;
+}
+.rates-tabs button {
+  min-height: 44px;
+  padding: 8px 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--color-pine);
+  font: inherit;
+  cursor: pointer;
+}
+.rates-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--color-pine);
+  font-weight: 700;
+}
+.rates-tabs button:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 3px;
 }
 .rate-line {
   display: flex;

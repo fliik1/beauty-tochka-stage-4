@@ -3,11 +3,23 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReducedMotion } from "./motionPreference";
 import { services, photoUrl, type Service } from "./services";
-import { ServiceDrawer, ServiceDetails } from "./ServiceDetails";
+import { lazy, Suspense } from "react";
+const details = () => import("./ServiceDetails");
+const ServiceDrawer = lazy(async () => ({
+  default: (await details()).ServiceDrawer,
+}));
+const ServiceDetails = lazy(async () => ({
+  default: (await details()).ServiceDetails,
+}));
 import "./services.css";
+import { thumbnail } from "./photos";
 
-const compact = window.matchMedia("(max-width: 800px)");
+const compact =
+  typeof window !== "undefined"
+    ? window.matchMedia("(max-width: 800px)")
+    : null;
 function subscribe(callback: () => void) {
+  if (!compact) return () => {};
   compact.addEventListener("change", callback);
   return () => compact.removeEventListener("change", callback);
 }
@@ -16,9 +28,13 @@ function Preview({ service }: { service: Service }) {
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(service);
   useEffect(() => {
+    if (service === shown) return;
     let current = true;
     const next = new Image();
-    next.src = photoUrl(service);
+    const src = photoUrl(service);
+    next.sizes = "45vw";
+    next.srcset = thumbnail(src).srcSet ?? "";
+    next.src = src;
     next
       .decode()
       .then(() => {
@@ -38,6 +54,9 @@ function Preview({ service }: { service: Service }) {
           <motion.img
             key={shown.id}
             src={photoUrl(shown)}
+            {...thumbnail(photoUrl(shown), "45vw")}
+            loading="lazy"
+            decoding="async"
             alt={shown.alt}
             style={{ objectPosition: shown.position }}
             initial={{ opacity: 0, scale: 1.04 }}
@@ -59,13 +78,18 @@ function Preview({ service }: { service: Service }) {
 }
 
 export function ServicesSection({ onBook }: { onBook: () => void }) {
-  const mobile = useSyncExternalStore(subscribe, () => compact.matches);
+  const mobile = useSyncExternalStore(
+    subscribe,
+    () => !!compact?.matches,
+    () => false,
+  );
   const reduced = useReducedMotion();
   const section = useRef<HTMLElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const near = useInView(section, { margin: "350px 0px", once: true });
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState<number | null>(0);
+  const [visited, setVisited] = useState(() => new Set([0]));
   const [drawer, setDrawer] = useState<Service | null>(null);
   const target = useRef<HTMLButtonElement | null>(null);
 
@@ -75,7 +99,10 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
     for (const item of services.slice(Math.max(0, index - 1), index + 2)) {
       const image = new Image();
       image.fetchPriority = "low";
-      image.src = photoUrl(item);
+      const src = photoUrl(item);
+      image.sizes = mobile ? "90vw" : "45vw";
+      image.srcset = thumbnail(src).srcSet ?? "";
+      image.src = src;
     }
   }, [near, active, expanded, mobile]);
   useEffect(() => {
@@ -113,7 +140,7 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
           <h2 id="services-title">
             Услуги <em>и цены</em>
           </h2>
-          <p>11 направлений красоты и ухода в одном пространстве</p>
+          <p>11 направлений красоты и ухода в Великом Новгороде</p>
         </motion.div>
         <div className="catalog">
           <ol ref={list} className="service-list">
@@ -159,6 +186,7 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
                         return;
                       }
                       target.current = isOpen ? null : e.currentTarget;
+                      if (!visited.has(i)) setVisited(new Set(visited).add(i));
                       setExpanded(isOpen ? null : i);
                     }}
                   >
@@ -203,7 +231,15 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
                         }
                       }}
                     >
-                      <ServiceDetails service={item} onBook={onBook} inline />
+                      {visited.has(i) && (
+                        <Suspense fallback={null}>
+                          <ServiceDetails
+                            service={item}
+                            onBook={onBook}
+                            inline
+                          />
+                        </Suspense>
+                      )}
                     </motion.div>
                   )}
                 </motion.li>
@@ -214,11 +250,13 @@ export function ServicesSection({ onBook }: { onBook: () => void }) {
         </div>
       </div>
       {drawer && (
-        <ServiceDrawer
-          service={drawer}
-          onBook={onBook}
-          onClose={() => setDrawer(null)}
-        />
+        <Suspense fallback={null}>
+          <ServiceDrawer
+            service={drawer}
+            onBook={onBook}
+            onClose={() => setDrawer(null)}
+          />
+        </Suspense>
       )}
     </section>
   );

@@ -1,4 +1,5 @@
 import { PriceList } from "./PriceList";
+import { thumbnail } from "./photos";
 import { forService, portrait, type Master } from "./masters";
 import { MasterModal } from "./MasterModal";
 import { Button } from "./Button";
@@ -19,20 +20,18 @@ export function ServiceDetails({
   const staff = forService(service.id);
   return (
     <div className="details">
+      {!inline && <h2 id="service-title">{service.name}</h2>}
       <figure>
         <img
           loading={inline ? "lazy" : "eager"}
           src={photoUrl(service)}
           alt={service.alt}
           style={{ objectPosition: service.position }}
-          width="1080"
-          height="1080"
+          {...thumbnail(photoUrl(service), "(max-width:800px) 90vw, 560px")}
         />
       </figure>
       <div className="details-copy">
-        {!inline && <h2 id="service-title">{service.name}</h2>}
         <p>{service.description}</p>
-        <PriceList service={service.id} />
         {staff.length > 0 && (
           <div className="service-staff">
             <h3>Мастера</h3>
@@ -49,6 +48,7 @@ export function ServiceDetails({
             ))}
           </div>
         )}
+        <PriceList service={service.id} />
         <Button onClick={onBook}>Записаться</Button>
         {selected && (
           <MasterModal master={selected} onClose={() => select(null)} />

@@ -4,8 +4,12 @@ import { ArrowUpRight } from "lucide-react";
 import { gallery } from "./gallery";
 import { siteConfig } from "./siteConfig";
 import { appear, StaggerContainer } from "./StaggerContainer";
-import { GalleryLightbox } from "./GalleryLightbox";
+import { lazy, Suspense } from "react";
+const GalleryLightbox = lazy(() =>
+  import("./GalleryLightbox").then((m) => ({ default: m.GalleryLightbox })),
+);
 
+import { thumbnail } from "./photos";
 export function GallerySection() {
   const [active, open] = useState<number | null>(null);
 
@@ -32,6 +36,7 @@ export function GallerySection() {
             >
               <img
                 src={item.src}
+                {...thumbnail(item.src)}
                 alt={item.alt}
                 loading="lazy"
                 decoding="async"
@@ -51,7 +56,9 @@ export function GallerySection() {
         </a>
       </div>
       {active !== null && (
-        <GalleryLightbox start={active} close={() => open(null)} />
+        <Suspense fallback={null}>
+          <GalleryLightbox start={active} close={() => open(null)} />
+        </Suspense>
       )}
     </section>
   );

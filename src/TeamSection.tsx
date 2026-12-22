@@ -4,7 +4,10 @@ import { useState } from "react";
 import { masters, type Category, type Master } from "./masters";
 import { TeamFilter } from "./TeamFilter";
 import { TeamCarousel } from "./TeamCarousel";
-import { MasterModal } from "./MasterModal";
+import { lazy, Suspense } from "react";
+const MasterModal = lazy(() =>
+  import("./MasterModal").then((m) => ({ default: m.MasterModal })),
+);
 
 export function TeamSection() {
   const reduced = useReducedMotion();
@@ -36,7 +39,11 @@ export function TeamSection() {
         <TeamFilter active={category} select={select} />
         <TeamCarousel items={items} category={category} open={open} />
       </div>
-      {profile && <MasterModal master={profile} onClose={() => open(null)} />}
+      {profile && (
+        <Suspense fallback={null}>
+          <MasterModal master={profile} onClose={() => open(null)} />
+        </Suspense>
+      )}
     </section>
   );
 }

@@ -32,6 +32,12 @@ export function AboutSection() {
           <motion.div className="lounge" {...reveal()}>
             <motion.img
               src={siteConfig.aboutPhoto}
+              srcSet={
+                import.meta.env.PROD
+                  ? "/salon/room-small.webp 480w, /salon/room.webp 1080w"
+                  : undefined
+              }
+              sizes="(max-width:760px) 85vw, 41vw"
               alt="Рабочие места мастеров маникюра BEAUTY ТОЧКА"
               width="1080"
               height="1440"

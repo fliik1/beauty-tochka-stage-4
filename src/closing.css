@@ -363,6 +363,18 @@ footer a:hover {
 .footer-bottom a:hover svg {
   transform: translateY(-4px);
 }
+@media (pointer: coarse), (max-width: 700px) {
+  footer nav {
+    row-gap: 2px;
+  }
+  footer nav a,
+  address a,
+  .review-track figcaption a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
 @media (max-width: 1100px) {
   .contact-actions .btn {
     font-size: 14px;

@@ -73,7 +73,7 @@ export function ReviewsSection() {
           {reviews.map((r) => (
             <motion.figure
               key={r.name + r.date}
-              initial={reduced ? false : { opacity: 0.4 }}
+              initial={reduced ? false : { opacity: 0.92 }}
               whileInView={{ opacity: 1 }}
               viewport={{ amount: 0.35 }}
               transition={{ duration: 0.38 }}
